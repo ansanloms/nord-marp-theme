@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "clean": "rm -rf ./dist",
+    "clean": "node -e \"fs.rmSync('./dist', {recursive:true, force:true})\"",
     "build:html": "marp slides.md --config-file marp.config.mjs --output ./dist/slides.html",
     "build:pdf": "marp slides.md --config-file marp.config.mjs --allow-local-files --pdf-outlines --output ./dist/slides.pdf",
     "build:pptx": "marp slides.md --config-file marp.config.mjs --allow-local-files --pptx --output ./dist/slides.pptx",
