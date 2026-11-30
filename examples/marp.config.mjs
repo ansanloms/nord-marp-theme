@@ -26,6 +26,15 @@ function contentType(ext) {
   return contentTypes[ext.toLowerCase()];
 }
 
+// 図の拡大率。pele の自然サイズは図中の文字が 16px で、本文 (29px) に対して
+// 小さい。CSS の zoom で全図を同じ比率で拡大する (Chromium で効く)。
+const peleZoom = 1.5;
+
+// 拡大後の図の高さの上限 (px)。スライド 720px から上下 padding と h1 の占有を
+// 引いた値で、「見出し 1 つ + 図 1 つ」のスライドを前提にする。超える図は
+// 縦横比を保って縮める。
+const maxDiagramHeight = 440;
+
 // pele の配色・フォントは `--pele-*` の CSS 変数で決まる。図を包む <div> の
 // inline style で Nord の役割トークン (section 上で定義) へ写像する。役割トークン
 // は継承で解決されるので、`section.light` にも追従する。
@@ -82,8 +91,14 @@ export default defineConfig({
           // ようにするため。idPrefix は 1 つの HTML 内で SVG の ID が衝突しない
           // ようにする (idx は文書内で一意)。
           if (lang === "mermaid") {
-            const { svg } = render(token.content, { idPrefix: `pele-${idx}-` });
-            return `<div class="pele-diagram" style="${peleStyle}">${svg}</div>\n`;
+            const { svg, width, height } = render(token.content, {
+              idPrefix: `pele-${idx}-`,
+            });
+            // 拡大後の高さが上限を超える図は、縦横比を保って縮める。max-width は
+            // zoom の内側の座標 (拡大前の px) で指定する。
+            const fit = Math.min(1, maxDiagramHeight / (height * peleZoom));
+            const maxWidth = Math.round(width * fit);
+            return `<div class="pele-diagram" style="${peleStyle}; zoom: ${peleZoom}; max-width: ${maxWidth}px; margin-inline: auto">${svg}</div>\n`;
           }
 
           // デフォルトの処理。
