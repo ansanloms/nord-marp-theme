@@ -7,7 +7,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: gh-pages
+  group: pages
   cancel-in-progress: false
 
 jobs:
@@ -31,28 +31,21 @@ jobs:
       - name: Build slides
         run: cd ./examples && npm ci && npx marp ./slides.md --config-file ./marp.config.mjs --output ../dist/slides.html
       - name: Upload site
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
-          name: site
           path: ./dist
-          if-no-files-found: error
-          retention-days: 1
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download site
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: site
-          path: ./dist
       - name: Deploy
-        uses: crazy-max/ghaction-github-pages@v5.0.0
-        with:
-          build_dir: ./dist
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
