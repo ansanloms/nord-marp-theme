@@ -17,6 +17,7 @@ Marp 用 Nord テーマ。`nord.css` は Marp 組込テーマ (`default` / `gaia
 - `dist/` — ビルド成果物 (生成物だがコミット対象)
 - `.github/dependabot.yml` — Dependabot の version updates (npm ルート / npm examples / github-actions。週次、ecosystem ごとに 1 PR へグループ化)
 - `.github/workflows/ci.yml` — PR と main への push で lint・build・`dist/` の差分検査・examples の HTML ビルドを行う CI
+- `.github/workflows/gh-pages.yml` — main への push でテーマとサンプルスライドをビルドし、`gh-pages` ブランチへデプロイする workflow。build と deploy を job で分け、書き込み権限は deploy job だけに与える
 - `.github/workflows/verify-lockfile.yml` — `gh actions-lock --verify` で `actions.lock` と `uses:` の一致を検査する workflow (PR・main への push・週次)
 - `.github/workflows/actions.lock` — workflow が使う action を commit に固定する lockfile (`gh actions-lock` が生成。手で編集しない)
 - `.github/CODEOWNERS` — `.github/` 配下の変更にレビューを要求する owner の定義
