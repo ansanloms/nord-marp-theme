@@ -9,9 +9,9 @@
     "fix": "oxlint --fix && oxfmt"
   },
   "devDependencies": {
-    "esbuild": "0.28.0",
-    "oxfmt": "0.72.0",
-    "oxlint": "1.87.0"
+    "esbuild": "0.28.2",
+    "oxfmt": "0.79.0",
+    "oxlint": "1.94.0"
   },
   "engines": {
     "node": ">=24"
