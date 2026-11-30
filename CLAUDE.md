@@ -15,6 +15,11 @@ Marp 用 Nord テーマ。`nord.css` は Marp 組込テーマ (`default` / `gaia
 - `.oxfmtrc.json` — oxfmt の format 設定
 - `examples/` — 独立した npm プロジェクト (`package.json`)。Marp スライドのサンプル (Mermaid / Shiki / GitHub Alerts 統合)。Marp 関連の依存はここに集約。**mermaid のような theme 範囲外の機能** (公式 UMD bundle の inline 注入や `pre.mermaid` の装飾打ち消し) はすべて `examples/marp.config.mjs` 側に閉じる。`nord.css` は配色提供のみ
 - `dist/` — ビルド成果物 (生成物だがコミット対象)
+- `.github/dependabot.yml` — Dependabot の version updates (npm ルート / npm examples / github-actions。週次、ecosystem ごとに 1 PR へグループ化)
+- `.github/workflows/ci.yml` — PR と main への push で lint・build・`dist/` の差分検査・examples の HTML ビルドを行う CI
+- `.github/workflows/verify-lockfile.yml` — `gh actions-lock --verify` で `actions.lock` と `uses:` の一致を検査する workflow (PR・main への push・週次)
+- `.github/workflows/actions.lock` — workflow が使う action を commit に固定する lockfile (`gh actions-lock` が生成。手で編集しない)
+- `.github/CODEOWNERS` — `.github/` 配下の変更にレビューを要求する owner の定義
 
 ## 主要コマンド
 
@@ -24,6 +29,7 @@ Marp 用 Nord テーマ。`nord.css` は Marp 組込テーマ (`default` / `gaia
 
 ## ビルド時の注意
 
+- 依存更新 (esbuild 等) で minify 結果が変わると `dist/nord.css` と食い違う。Dependabot は `dist/` を作り直さないので、`npm run build` して `dist/` をコミットし直す。CI の `git diff --exit-code -- dist` がこの食い違いを検出する。
 - 組込テーマを継承しないため `@import` を持たない。新たに `@import "default"` 等を導入する場合は、esbuild が解決できない仮想モジュール名なので `build.mjs` の `external` に登録する必要がある (例: `external: ["default", "gaia", "uncover"]`)。
 
 ## Lint / フォーマット
