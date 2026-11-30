@@ -9,7 +9,7 @@
     "fix": "oxlint --fix && oxfmt"
   },
   "devDependencies": {
-    "esbuild": "0.28.0",
+    "esbuild": "0.28.1",
     "oxfmt": "0.72.0",
     "oxlint": "1.87.0"
   },
