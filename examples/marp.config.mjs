@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "@marp-team/marp-cli";
 import Shiki from "@shikijs/markdown-it";
 import {
@@ -11,22 +10,8 @@ import {
 import MarkdownItFootnote from "markdown-it-footnote";
 import MarkdownItGitHubAlerts from "markdown-it-github-alerts";
 import MarkdownItTaskLists from "markdown-it-task-lists";
+import { render } from "pele";
 import markdownItFootnotePerSlide from "./plugins/markdown-it-footnote-per-slide.mjs";
-
-// 出力 HTML 末尾に <script> として inline 注入するソースを fs で読み込む。
-//   - mermaid 公式 UMD bundle (dynamic chunk 込みの単一ファイル)。これにより
-//     PNG/PDF 化を担う Chromium がブラウザ実 DOM 上で mermaid を render するため、
-//     SSR (jsdom/svgdom) 由来のレイアウト計算ズレを根本回避できる
-//   - ブラウザ側で mermaid を制御するスクリプト (Nord パレット / MermaidConfig /
-//     sandbox 経由 render を内包)
-const mermaidBundleSource = readFileSync(
-  fileURLToPath(import.meta.resolve("mermaid/dist/mermaid.min.js")),
-  "utf8",
-);
-const mermaidScriptSource = readFileSync(
-  path.join(import.meta.dirname, "assets/scripts/mermaid.mjs"),
-  "utf8",
-);
 
 const contentTypes = {
   ".png": "image/png",
@@ -41,14 +26,23 @@ function contentType(ext) {
   return contentTypes[ext.toLowerCase()];
 }
 
-function escapeHtml(s) {
-  return s
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+// pele の配色・フォントは `--pele-*` の CSS 変数で決まる。図を包む <div> の
+// inline style で Nord の役割トークン (section 上で定義) へ写像する。役割トークン
+// は継承で解決されるので、`section.light` にも追従する。
+const peleStyle = [
+  "--pele-bg: var(--bg)",
+  "--pele-fg: var(--text)",
+  "--pele-muted: var(--text-muted)",
+  "--pele-surface: var(--surface)",
+  "--pele-surface-alt: var(--surface-active)",
+  "--pele-border: var(--line)",
+  "--pele-line: var(--text-faint)",
+  "--pele-accent: var(--accent)",
+  "--pele-critical: var(--alert-caution)",
+  "--pele-error: var(--alert-caution)",
+  "--pele-font: var(--font-default)",
+  "--pele-font-mono: var(--font-code)",
+].join("; ");
 
 export default defineConfig({
   theme: "../dist/nord.css",
@@ -58,22 +52,6 @@ export default defineConfig({
   // 反映済みで構築した Marp Core インスタンスを返すため、こちらで new せず
   // pre-configured 版にそのまま乗る。
   engine: async ({ marp }) => {
-    // Marp.render が返す { html, css, comments } の html に 2 つの <script>
-    // を append し、ブラウザ側で mermaid を render させる。markdown-it の
-    // core.ruler だと 1 変換中に Marpit が内部で何度も parse pass を回す都合で
-    // 注入が複数回走るため、render() 戻り値レベルで 1 回 wrap するのが素直。
-    //   1. mermaid 本体 (UMD bundle、globalThis.mermaid を設定)
-    //   2. assets/scripts/mermaid.mjs (Nord パレット / MermaidConfig /
-    //      sandbox 経由 render を内包)
-    const baseRender = marp.render.bind(marp);
-    marp.render = (markdown, env) => {
-      const result = baseRender(markdown, env);
-      result.html +=
-        `<script>${mermaidBundleSource}</script>` +
-        `<script>${mermaidScriptSource}</script>`;
-      return result;
-    };
-
     return marp
       .use(
         await Shiki({
@@ -98,12 +76,14 @@ export default defineConfig({
           const token = tokens[idx];
           const lang = token.info.trim();
 
-          // mermaid は <div class="mermaid"> として出力する。HTML 末尾に
-          // inline 注入される mermaid.run() がこの class を走査して SVG に
-          // 置換する。<pre> ではなく <div> なのは、Marp テーマの pre 装飾
-          // (背景色 / padding / 枠) が乗らないようにするため。
+          // mermaid はビルド時に pele で SVG に描画して埋め込む。構文エラーは
+          // PeleError として throw され、ビルドが失敗する。<pre> ではなく <div>
+          // なのは、Marp テーマの pre 装飾 (背景色 / padding / 枠) が乗らない
+          // ようにするため。idPrefix は 1 つの HTML 内で SVG の ID が衝突しない
+          // ようにする (idx は文書内で一意)。
           if (lang === "mermaid") {
-            return `<div class="mermaid">${escapeHtml(token.content)}</div>\n`;
+            const { svg } = render(token.content, { idPrefix: `pele-${idx}-` });
+            return `<div class="pele-diagram" style="${peleStyle}">${svg}</div>\n`;
           }
 
           // デフォルトの処理。

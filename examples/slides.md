@@ -367,3 +367,27 @@ classDiagram
     Animal <|-- Dog
     Animal <|-- Cat
 ```
+
+---
+
+# Mermaid - 日本語ラベル
+
+```mermaid
+flowchart LR
+    A[開始] --> B{入力は正しいか}
+    B -->|はい| C[処理が完了するまで画面を閉じずにしばらくお待ちください]
+    B -->|いいえ| D[終了]
+```
+
+---
+
+<!-- _class: light -->
+
+# Mermaid - Light theme
+
+```mermaid
+flowchart LR
+    A[Start] --> B{Is input valid?}
+    B -->|Yes| C[Process]
+    B -->|No| D[Reject]
+```
