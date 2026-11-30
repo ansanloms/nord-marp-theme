@@ -11,12 +11,12 @@
     "build": "npm run clean && npm run build:html && npm run build:pdf && npm run build:pptx && npm run build:image"
   },
   "dependencies": {
-    "@marp-team/marp-cli": "4.4.0",
-    "@shikijs/markdown-it": "4.0.2",
-    "@shikijs/transformers": "4.0.2",
+    "@marp-team/marp-cli": "4.5.1",
+    "@shikijs/markdown-it": "4.6.0",
+    "@shikijs/transformers": "4.6.0",
     "markdown-it-footnote": "4.0.0",
     "markdown-it-github-alerts": "1.0.1",
     "markdown-it-task-lists": "2.1.1",
-    "mermaid": "11.15.0"
+    "mermaid": "11.17.2"
   }
 }
