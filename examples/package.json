@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@marp-team/marp-cli": "4.5.1",
-    "@shikijs/markdown-it": "4.6.0",
-    "@shikijs/transformers": "4.6.0",
+    "@shikijs/markdown-it": "4.6.1",
+    "@shikijs/transformers": "4.6.1",
     "markdown-it-footnote": "4.0.0",
     "markdown-it-github-alerts": "1.0.1",
     "markdown-it-task-lists": "2.1.1",
